@@ -2,6 +2,7 @@ import { html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { createRef, ref, Ref } from "lit/directives/ref.js";
 import { BaseComponent } from "@/utils";
+import { trackEvent } from "@/services/analytics.js";
 import type { ModalComponent } from "@/components/modal/modal.js";
 
 interface AuthUser {
@@ -82,6 +83,7 @@ export class AuthControlsComponent extends BaseComponent {
       const { signIn, activateSync, auth } = await import("@/services/firebase.js");
       const userId = await signIn();
       if (userId && auth.currentUser) {
+        trackEvent("login", { method: "Google" });
         this.user = {
           displayName: auth.currentUser.displayName,
           photoURL: auth.currentUser.photoURL,

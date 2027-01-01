@@ -4,6 +4,7 @@ import { customElement, property } from "lit/decorators.js";
 import { gameContext, type GameContext } from "@/context";
 import { BaseComponent, type Game, type GamePlayer } from "@/utils";
 import { GameStorageService, type StoredGame } from "@/services";
+import { trackEvent } from "@/services/analytics.js";
 
 const now = new Date();
 
@@ -111,6 +112,10 @@ export class GameProviderComponent extends BaseComponent {
     }
 
     await this.storage.updateGameStatus(this.currentGameId, "completed");
+    trackEvent("game_completed", {
+      reason: "time_expired",
+      player_count: this.game.players.length,
+    });
 
     const finalGame = await this.storage.getStoredGame(this.currentGameId);
     if (finalGame) {
@@ -154,6 +159,10 @@ export class GameProviderComponent extends BaseComponent {
 
           if (hasWinner) {
             await this.storage.updateGameStatus(this.currentGameId, "completed");
+            trackEvent("game_completed", {
+              reason: "target_reached",
+              player_count: this.game.players.length,
+            });
             const finalGame = await this.storage.getStoredGame(this.currentGameId);
             if (finalGame) {
               this.loadGame(finalGame);
@@ -186,6 +195,10 @@ export class GameProviderComponent extends BaseComponent {
   private completeGame = async () => {
     if (!this.currentGameId) return;
     await this.storage.updateGameStatus(this.currentGameId, "completed");
+    trackEvent("game_completed", {
+      reason: "manual",
+      player_count: this.game.players.length,
+    });
     const updatedGame = await this.storage.getStoredGame(this.currentGameId);
     if (updatedGame) {
       this.loadGame(updatedGame);
