@@ -29,11 +29,13 @@ import "./components/game-list/game.js";
 import "./components/auth/auth-controls.js";
 
 import { initBarba } from "./barba-init.js";
+import { initAnalytics } from "./services/analytics.js";
 
 const application = Application.start();
 window.Stimulus = application;
 
 initBarba();
+initAnalytics();
 
 if (import.meta.env.VITE_FIREBASE_API_KEY) {
   import("./services/firebase.js").then(({ tryResumeSession, activateSync }) => {
