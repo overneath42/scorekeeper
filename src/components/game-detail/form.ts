@@ -5,6 +5,7 @@ import { createRef, ref, Ref } from "lit/directives/ref.js";
 import { BaseComponent, parseTimeLimit, type GameTemplate } from "@/utils";
 import { gameListContext, type GameListContext } from "@/context";
 import { GameStorageService, StoredGame, TemplateStorageService } from "@/services";
+import { trackEvent } from "@/services/analytics.js";
 import type { ModalComponent } from "@/components/modal/modal.js";
 import type { SaveTemplateModalComponent } from "./save-template-modal.js";
 import barba from "@barba/core";
@@ -179,6 +180,13 @@ export class GameDetailFormComponent extends BaseComponent {
       this.turnTrackingEnabled
     );
     await this.gameList?.addGame(game);
+    trackEvent("game_created", {
+      player_count: this.players.length,
+      has_target_score: this.targetScore !== null,
+      is_timed: this.isTimedGame,
+      turn_tracking: this.turnTrackingEnabled,
+      from_template: this.selectedTemplateId !== "",
+    });
     this.redirectToGameboard(game.id);
   }
 
@@ -310,6 +318,7 @@ export class GameDetailFormComponent extends BaseComponent {
       turnTrackingEnabled: this.turnTrackingEnabled,
     }).then(template => {
       if (template) {
+        trackEvent("template_saved", { player_count: template.players.length });
         void this.templateStorage.getAllTemplates().then(templates => {
           this.templates = templates;
         });
